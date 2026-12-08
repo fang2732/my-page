@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="東京獨旅時可離線查閱的英中單字表，收錄車站、菜單、付款、機場、飯店和求助標示。">
+<title>東京獨旅英文單字</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f6f4ee;
+    --card: #fffdf8;
+    --ink: #182b29;
+    --muted: #4b5f5a;
+    --teal: #204d46;
+    --border: #d7dfd6;
+    --accent: #8b3726;
+    --accent-bg: #f7e9df;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: 1.2rem; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+  button, input { font: inherit; }
+  a { color: var(--teal); }
+  :focus-visible { outline: 3px solid #a94b37; outline-offset: 3px; }
+  .layout { width: min(100% - 2.5rem, 74rem); margin-inline: auto; }
+  .hero { background: #183d37; color: #fffdf7; border-bottom: 5px solid #bd6e58; }
+  .hero .layout { padding-block: clamp(1.9rem, 5vw, 3.5rem); }
+  h1 { margin: 0; font-size: clamp(2rem, 5.5vw, 3.9rem); line-height: 1.18; letter-spacing: .025em; }
+  .hero p { margin: .9rem 0 0; color: #e1ebe1; }
+  .lookup { padding-block: 1.45rem .75rem; }
+  .controls { display: flex; align-items: end; flex-wrap: wrap; gap: .7rem; }
+  .search { flex: 1 1 17rem; min-width: 0; }
+  .search label { display: block; margin-bottom: .3rem; font-size: .9rem; font-weight: 700; }
+  .search input {
+    width: 100%; min-height: 2.95rem; padding: .55rem .85rem; font-size: 1rem;
+    border: 1px solid #849a8f; border-radius: .5rem; color: var(--ink); background: var(--card);
+  }
+  .search input::placeholder { color: #556963; opacity: 1; }
+  .priority-toggle {
+    display: inline-flex; align-items: center; gap: .55rem; min-height: 2.95rem;
+    padding: .55rem .85rem; border: 1px solid #849a8f; border-radius: .5rem;
+    background: var(--card); font-weight: 700; cursor: pointer;
+  }
+  .priority-toggle:has(input:checked) { background: #e1eee7; border-color: var(--teal); }
+  .priority-toggle input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--teal); }
+  .jump { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+  .jump a {
+    display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none;
+    padding: .35rem .75rem; border: 1px solid #bccac0; border-radius: .4rem;
+    font-size: .93rem; font-weight: 680;
+  }
+  .jump a:hover { background: #e2ece4; }
+  .status { margin: 0; padding: .35rem 0 .8rem; color: var(--muted); font-size: .9rem; }
+  .categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.25rem; }
+  .category { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: .8rem; overflow: clip; }
+  .category:target { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .category h2 {
+    margin: 0; padding: .68rem 1rem;
+    background: #e4ede4; color: #183d37; font-size: 1.22rem; line-height: 1.45;
+  }
+  dl { margin: 0; padding-inline: 1rem; }
+  .entry { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1fr); gap: .65rem; padding: .63rem 0; }
+  .entry + .entry { border-top: 1px solid #e5e8df; }
+  dt { font-weight: 730; line-height: 1.45; overflow-wrap: anywhere; }
+  dd { margin: 0; }
+  .translation { line-height: 1.46; }
+  .priority-label {
+    display: inline-block; margin-inline-start: .35rem; padding: .06rem .33rem;
+    background: var(--accent-bg); color: var(--accent);
+    border-radius: .22rem; font-size: .75rem; font-weight: 750; vertical-align: .08em;
+  }
+  .note { margin: .18rem 0 0; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+  .empty { margin: .2rem 0 1rem; padding: 1rem; border: 1px solid var(--border); background: var(--card); border-radius: .5rem; }
+  footer { margin-block: 1.35rem; padding-block: .9rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+  footer a { display: inline-block; margin-inline-start: .5rem; }
+  @media (max-width: 53rem) {
+    .categories { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 30rem) {
+    .layout { width: calc(100% - 1.5rem); }
+    .entry { grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); gap: .55rem; }
+    dl { padding-inline: .8rem; }
+  }
+  @media print {
+    body, .hero, .category, .category h2 { background: white; color: black; }
+    .layout { width: 100%; }
+    .hero .layout { padding-block: .5rem; }
+    .hero p { color: black; }
+    .lookup, .status, .empty, footer { display: none !important; }
+    .categories { display: block; margin-top: .7rem; }
+    .category, .category[hidden] { display: block !important; margin-bottom: .75rem; overflow: visible; }
+    .entry, .entry[hidden] { display: grid !important; break-inside: avoid; }
+    .category h2 { break-after: avoid; border-bottom: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="layout">
+      <h1>東京獨旅英文單字</h1>
+      <p>看車站標示、讀菜單時用得到。時間有限，先看標有「先記」的詞。</p>
+    </div>
+  </header>
+
+  <main class="layout" id="main">
+    <div class="lookup">
+      <div class="controls" id="controls" hidden>
+        <div class="search">
+          <label for="query">查英文或中文</label>
+          <input id="query" type="search" placeholder="例如 Platform、月台、外帶" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="priority-toggle"><input type="checkbox" id="priority">只看先記單字</label>
+      </div>
+      <nav class="jump" aria-label="依情境跳轉">
+        <a href="#station">車站與搭車</a>
+<a href="#menu">菜單與點餐</a>
+<a href="#pay">付款與購物</a>
+<a href="#airport">機場</a>
+<a href="#hotel">飯店與行李</a>
+<a href="#signs">公共標示與求助</a>
+      </nav>
+    </div>
+
+    <p class="status" id="status" role="status" hidden></p>
+    <p class="empty" id="empty" hidden>找不到符合的詞。可以試著輸入較短的字詞，或取消「只看先記單字」。</p>
+    <div class="categories">
+      <section class="category" id="station" aria-labelledby="station-title"><h2 id="station-title">車站與搭車</h2><dl>
+<div class="entry" data-priority="true"><dt lang="en">Entrance / Exit</dt><dd><div class="translation">入口／出口<span class="priority-label">先記</span></div><p class="note">例如 Exit A1 是 A1 出口。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Platform</dt><dd><div class="translation">月台<span class="priority-label">先記</span></div><p class="note">Platform 2 是第 2 月台。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Line</dt><dd><div class="translation">路線</div><p class="note">Ginza Line 是銀座線。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Transfer</dt><dd><div class="translation">轉乘<span class="priority-label">先記</span></div><p class="note">找下一條要搭的路線。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Bound for / For</dt><dd><div class="translation">開往……<span class="priority-label">先記</span></div><p class="note">For Shinjuku 是開往新宿。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Local</dt><dd><div class="translation">各站停車<span class="priority-label">先記</span></div></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Rapid / Express</dt><dd><div class="translation">快速／快車<span class="priority-label">先記</span></div><p class="note">可能跳過一些站，先看停靠站。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Limited Express</dt><dd><div class="translation">特急</div><p class="note">搭乘前看停靠站和車票要求。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Ticket / Fare</dt><dd><div class="translation">車票／車資</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Ticket Gate / Fare Gate</dt><dd><div class="translation">驗票閘門</div><p class="note">進站、出站刷卡或插票的位置。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Recharge / Top up</dt><dd><div class="translation">加值、儲值</div><p class="note">例如替 Suica 加值。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Fare Adjustment</dt><dd><div class="translation">補票、補差額</div><p class="note">車資不足時，找這個標示。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Reserved Seat / Unreserved Seat</dt><dd><div class="translation">指定席／自由席</div><p class="note">自由席也可能寫 Non-Reserved Seat。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Delayed / Suspended</dt><dd><div class="translation">誤點／暫停行駛<span class="priority-label">先記</span></div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Last Train</dt><dd><div class="translation">末班車</div></dd></div>
+</dl></section>
+<section class="category" id="menu" aria-labelledby="menu-title"><h2 id="menu-title">菜單與點餐</h2><dl>
+<div class="entry" data-priority="true"><dt lang="en">Set / Set Meal</dt><dd><div class="translation">套餐、定食<span class="priority-label">先記</span></div><p class="note">看菜單確認有沒有附飯、湯或飲料。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">À la carte / Single Item</dt><dd><div class="translation">單點</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Rice / Noodles</dt><dd><div class="translation">飯／麵</div></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Beef / Pork / Chicken</dt><dd><div class="translation">牛肉／豬肉／雞肉<span class="priority-label">先記</span></div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Fish / Seafood</dt><dd><div class="translation">魚／海鮮</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Egg / Milk</dt><dd><div class="translation">蛋／牛奶</div></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Raw / Cooked</dt><dd><div class="translation">生的／熟的<span class="priority-label">先記</span></div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Grilled / Fried</dt><dd><div class="translation">烤的／炸的或煎炒的</div><p class="note">Deep-fried 指油炸。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Spicy / Mild</dt><dd><div class="translation">辣的／口味溫和的</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Vegetarian / Vegan</dt><dd><div class="translation">素食／純素</div><p class="note">Vegan 指不含動物性食材的飲食。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Broth / Dashi</dt><dd><div class="translation">高湯／日式高湯</div><p class="note">Dashi 是日文羅馬字，可能用柴魚或昆布等食材熬製。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Allergens / Ingredients</dt><dd><div class="translation">過敏原／食材、成分<span class="priority-label">先記</span></div><p class="note">找菜單或包裝上的成分資訊。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Wheat / Soy</dt><dd><div class="translation">小麥／大豆</div><p class="note">Soy 也可能寫 Soybean。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Shellfish / Peanuts / Tree Nuts</dt><dd><div class="translation">甲殼類或貝類／花生／樹堅果</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Small / Regular / Large</dt><dd><div class="translation">小份／一般份／大份</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Water / Tap Water</dt><dd><div class="translation">水／自來水</div></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Dine-in / Takeout</dt><dd><div class="translation">內用／外帶<span class="priority-label">先記</span></div><p class="note">外帶也可能寫 Takeaway。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Sold Out</dt><dd><div class="translation">售完</div></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Bill / Check</dt><dd><div class="translation">帳單<span class="priority-label">先記</span></div><p class="note">在餐廳看到或聽到 Check 時，可以指帳單。</p></dd></div>
+</dl></section>
+<section class="category" id="pay" aria-labelledby="pay-title"><h2 id="pay-title">付款與購物</h2><dl>
+<div class="entry" data-priority="false"><dt lang="en">Cash / Card</dt><dd><div class="translation">現金／卡片</div><p class="note">付款時，Card 通常指信用卡或簽帳金融卡。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Cash Only</dt><dd><div class="translation">只收現金<span class="priority-label">先記</span></div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Credit Card</dt><dd><div class="translation">信用卡</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Receipt / Change</dt><dd><div class="translation">收據／找零</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Tax Included / Tax Excluded</dt><dd><div class="translation">含稅／未稅</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Tax-Free</dt><dd><div class="translation">免稅</div></dd></div>
+</dl></section>
+<section class="category" id="airport" aria-labelledby="airport-title"><h2 id="airport-title">機場</h2><dl>
+<div class="entry" data-priority="false"><dt lang="en">Departures / Arrivals</dt><dd><div class="translation">出發／抵達</div><p class="note">看機場標示時用這組字找方向。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Terminal / Gate</dt><dd><div class="translation">航廈／登機門<span class="priority-label">先記</span></div><p class="note">例如 Terminal 2 是第 2 航廈，Gate 25 是 25 號登機門。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Check-in / Boarding</dt><dd><div class="translation">報到／登機</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Boarding Pass</dt><dd><div class="translation">登機證</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Baggage Claim</dt><dd><div class="translation">行李提領處</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Customs</dt><dd><div class="translation">海關</div></dd></div>
+</dl></section>
+<section class="category" id="hotel" aria-labelledby="hotel-title"><h2 id="hotel-title">飯店與行李</h2><dl>
+<div class="entry" data-priority="false"><dt lang="en">Reservation</dt><dd><div class="translation">預訂、訂房</div><p class="note">也可能看到 Booking。</p></dd></div>
+<div class="entry" data-priority="true"><dt lang="en">Check-in / Check-out</dt><dd><div class="translation">辦理入住／退房<span class="priority-label">先記</span></div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Front Desk</dt><dd><div class="translation">飯店櫃台</div><p class="note">也可能寫 Reception。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Luggage Storage / Coin Locker</dt><dd><div class="translation">行李寄放／投幣式置物櫃</div><p class="note">置物櫃也可能寫 Locker。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Room Key / Key Card</dt><dd><div class="translation">房間鑰匙／房卡</div></dd></div>
+</dl></section>
+<section class="category" id="signs" aria-labelledby="signs-title"><h2 id="signs-title">公共標示與求助</h2><dl>
+<div class="entry" data-priority="true"><dt lang="en">Restroom / Toilet</dt><dd><div class="translation">洗手間<span class="priority-label">先記</span></div><p class="note">也可能寫 WC。</p></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Information</dt><dd><div class="translation">詢問處、服務台</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Elevator / Escalator</dt><dd><div class="translation">電梯／手扶梯</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Lost and Found</dt><dd><div class="translation">失物招領</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Emergency Exit</dt><dd><div class="translation">緊急出口</div></dd></div>
+<div class="entry" data-priority="false"><dt lang="en">Police / Police Box</dt><dd><div class="translation">警察／派出所</div><p class="note">派出所也可能標為 Koban。</p></dd></div>
+</dl></section>
+    </div>
+  </main>
+
+  <footer class="layout">
+    車站用語參考
+    <a href="https://www.tokyometro.jp/en/tips/before.html">東京 Metro 搭車指南</a>
+    <a href="https://www.tokyometro.jp/en/tips/after.html">東京 Metro 出站指南</a>
+    <a href="https://www.jreast.co.jp/e/downloads/pdf/jr-east_guide_e.pdf">JR 東日本指南</a>
+  </footer>
+
+  <script>
+    const query = document.getElementById('query');
+    const priority = document.getElementById('priority');
+    const status = document.getElementById('status');
+    const empty = document.getElementById('empty');
+    const normalize = (value) => value
+      .normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+    const categories = Array.from(document.querySelectorAll('.category'), (section) => ({
+      section,
+      link: document.querySelector('.jump a[href="#' + section.id + '"]'),
+      entries: Array.from(section.querySelectorAll('.entry'), (row) => ({
+        row,
+        text: normalize(Array.from(row.querySelectorAll('dt, .translation, .note'),
+          (field) => field.textContent).join(' ')),
+        priority: row.dataset.priority === 'true'
+      }))
+    }));
+
+    function filterEntries() {
+      const terms = normalize(query.value).split(/\s+/).filter(Boolean);
+      let total = 0;
+      for (const category of categories) {
+        let visible = 0;
+        for (const entry of category.entries) {
+          const matches = (!priority.checked || entry.priority) &&
+            terms.every((term) => entry.text.includes(term));
+          entry.row.hidden = !matches;
+          visible += Number(matches);
+        }
+        category.section.hidden = visible === 0;
+        category.link.hidden = visible === 0;
+        total += visible;
+      }
+      status.textContent = '顯示 ' + total + ' 組詞彙';
+      empty.hidden = total !== 0;
+    }
+
+    query.addEventListener('input', filterEntries);
+    priority.addEventListener('change', filterEntries);
+    filterEntries();
+    document.getElementById('controls').hidden = false;
+    status.hidden = false;
+  </script>
+</body>
+</html>
